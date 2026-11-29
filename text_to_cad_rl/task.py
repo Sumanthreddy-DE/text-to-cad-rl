@@ -37,7 +37,7 @@ class CadState(vf.State):
 
 
 class CadTaskConfig(vf.TaskConfig):
-    build_timeout_s: float = 60.0
+    build_timeout_s: float = Field(default=60.0, gt=0)
 
 
 def _trace_lock(trace: vf.Trace) -> asyncio.Lock:

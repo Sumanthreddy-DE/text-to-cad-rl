@@ -28,8 +28,12 @@ def ref(cid: str) -> dict:
     return copy.deepcopy(CONCEPTS[cid].reference_spec)
 
 
+def grade(spec: dict, check_list: list[dict]) -> dict:
+    return grade_reply("```json\n" + json.dumps(spec) + "\n```", check_list)
+
+
 def passed(spec: dict, check_list: list[dict]) -> bool:
-    return bool(grade_reply("```json\n" + json.dumps(spec) + "\n```", check_list)["passed"])
+    return bool(grade(spec, check_list)["passed"])
 
 
 def c001_plate_only() -> dict:
@@ -108,24 +112,31 @@ def c047_axial_hole() -> dict:
 
 
 ADVERSARIAL = [
-    ("c001 plate without holes", c001_plate_only, "c001", "explicit"),
-    ("c001 three of four holes", c001_three_holes, "c001", "explicit"),
-    ("c001 blind instead of through", c001_blind_holes, "c001", "explicit"),
-    ("c001 hole cuts miss the part", c001_holes_miss_part, "c001", "explicit"),
-    ("c001 duplicate overlapping hole cut", c001_duplicate_coaxial_hole, "c001", "explicit"),
-    ("c001 second disjoint solid", c001_extra_solid, "c001", "explicit"),
-    ("c004 solid rod, no bore", c004_solid_rod, "c004", "explicit"),
-    ("c004 square tube, right envelope", c004_square_tube, "c004", "explicit"),
-    ("c014 plate dimensions swapped across axes", c014_swapped_plate_axes, "c014", "explicit"),
-    ("c047 explicit (OOV): axial hole instead of cross hole", c047_axial_hole, "c047", "explicit"),
+    ("c001 plate without holes", c001_plate_only, "c001", "explicit", 1 / 3, "F6_dimension_miss"),
+    ("c001 three of four holes", c001_three_holes, "c001", "explicit", 2 / 3, "F7_feature_miss"),
+    ("c001 blind instead of through", c001_blind_holes, "c001", "explicit", 2 / 3, "F7_feature_miss"),
+    ("c001 hole cuts miss the part", c001_holes_miss_part, "c001", "explicit", 2 / 3, "F7_feature_miss"),
+    ("c001 duplicate overlapping hole cut", c001_duplicate_coaxial_hole, "c001", "explicit", 2 / 3, "F7_feature_miss"),
+    ("c001 second disjoint solid", c001_extra_solid, "c001", "explicit", 0.0, "F5_invalid_solid"),
+    ("c004 solid rod, no bore", c004_solid_rod, "c004", "explicit", 2 / 3, "F6_dimension_miss"),
+    ("c004 square tube, right envelope", c004_square_tube, "c004", "explicit", 2 / 3, "F6_dimension_miss"),
+    ("c014 plate dimensions swapped across axes", c014_swapped_plate_axes, "c014", "explicit", 1 / 2, "F7_feature_miss"),
+    ("c047 explicit (OOV): axial hole instead of cross hole", c047_axial_hole, "c047", "explicit", 3 / 4, "F6_dimension_miss"),
 ]
 
 
 @pytest.mark.parametrize(
-    ("name", "make", "cid", "phrasing"), ADVERSARIAL, ids=[a[0] for a in ADVERSARIAL]
+    ("name", "make", "cid", "phrasing", "partial", "failure_class"),
+    ADVERSARIAL,
+    ids=[a[0] for a in ADVERSARIAL],
 )
-def test_adversarial_fails(name: str, make, cid: str, phrasing: str) -> None:
-    assert not passed(make(), checks(cid, phrasing)), name
+def test_adversarial_fails(
+    name: str, make, cid: str, phrasing: str, partial: float, failure_class: str
+) -> None:
+    report = grade(make(), checks(cid, phrasing))
+    assert not report["passed"], name
+    assert report["partial"] == pytest.approx(partial), name
+    assert report["failure_class"] == failure_class, name
 
 
 def test_generated_flange_without_hub_fails() -> None:

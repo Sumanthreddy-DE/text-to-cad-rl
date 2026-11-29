@@ -91,6 +91,25 @@ def test_single_turn_stop_hook() -> None:
     t = next(t for t in load() if t.data.id == "c001-explicit")
     tr = _trace_with_reply(t, None)
     assert asyncio.run(t.single_turn(tr)) is False
+    tr.nodes.append(
+        vf.MessageNode(message=vf.AssistantMessage(content="reply"), sampled=True)
+    )
+    assert asyncio.run(t.single_turn(tr)) is True
+
+
+def test_config_rejects_non_positive_bounds() -> None:
+    from pydantic import ValidationError
+
+    from text_to_cad_rl.task import CadTaskConfig
+
+    for bad in (0, -1):
+        with pytest.raises(ValidationError):
+            CadConfig(n_train=bad)
+    for bad in (0, -1.0):
+        with pytest.raises(ValidationError):
+            CadTaskConfig(build_timeout_s=bad)
+    assert CadConfig(n_train=1).n_train == 1
+    assert CadTaskConfig(build_timeout_s=0.5).build_timeout_s == 0.5
 
 
 def test_default_env_and_configs_use_null_harness() -> None:

@@ -19,7 +19,7 @@ TRAIN_PHRASINGS = ("explicit", "engineer")
 class CadConfig(vf.TasksetConfig):
     split: Literal["train", "eval"] = "eval"
     seed: int = 0
-    n_train: int = 1000
+    n_train: int = Field(default=1000, ge=1)
     families: list[str] = Field(default_factory=lambda: ["plate_holes", "bushing", "flange"])
     phrasings: list[str] | None = None
     """None = all phrasings the split supports."""
