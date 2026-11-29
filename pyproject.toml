@@ -10,7 +10,7 @@ license-files = ["LICENSE"]
 dependencies = [
     "verifiers>=0.4.1",
     "pydantic>=2",
-    "simready[bench] @ git+https://github.com/Sumanthreddy-DE/simready@v0.5.1",
+    "simready[bench] @ git+https://github.com/Sumanthreddy-DE/simready@v0.5.3",
 ]
 
 [project.urls]
