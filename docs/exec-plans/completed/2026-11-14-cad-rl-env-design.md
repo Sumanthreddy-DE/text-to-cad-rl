@@ -5,8 +5,7 @@
 
 A verifiers v1 environment for single-shot text-to-CAD. The model writes a part as a JSON
 `PartSpec` (SimReady's 4-op DSL). SimReady's SP1 checker grades the part. The environment is
-published on Prime Intellect's Environments Hub as proof of work for a Mercor domain-expert
-application (computational engineering).
+published on Prime Intellect's Environments Hub.
 
 Brainstormed and approved section by section with the user on 2026-11-14. The kickoff brief
 is an internal working note and is not published. Facts below were checked against disk and live docs on
@@ -96,8 +95,8 @@ choices `not_checked`, so many correct parts exist; IoU would punish valid alter
 
 ### D5. Sequencing (user, 2026-11-14)
 
-1. SimReady: `gencad-strong-baseline`, then submit the MecAgent test
-   (`apply-submit-mecagent-test`). A pending test in a sent application outranks this repo.
+1. SimReady: `gencad-strong-baseline`, then finish the GenCAD
+   baseline work. It outranks this repo.
 2. SimReady on `sp1-bench`: SP1 Task 3 (with the OCP shim and the bbox fix), Task 4, a minimal
    `pyproject.toml`, a tag.
 3. This repo.
@@ -233,7 +232,6 @@ SimReady's job through new check types.
 1. `prime env push --visibility=PRIVATE`; `vf-run` smoke from the Hub install.
 2. Credential and PII history audit (global Working Rule 3).
 3. GitHub repo and Hub environment go public together.
-4. Add the link to the Mercor application.
 
 ## Done when
 
